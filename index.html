@@ -110,7 +110,11 @@
   .glass::before, .glass::after { content: ""; position: absolute; background: var(--trim); opacity: .9; }
   .glass::before { left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-50%); }
   .glass::after { top: 50%; left: 0; right: 0; height: 4px; transform: translateY(-50%); }
-  .glass .em { font-size: 34px; position: relative; z-index: 1; opacity: 0; transition: opacity .4s .4s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+  .glass .em {
+    position: relative; z-index: 1; width: 46%; aspect-ratio: 1; color: #7c3f1c;
+    opacity: 0; transition: opacity .4s .4s;
+  }
+  .glass .em svg { width: 100%; height: 100%; display: block; }
   .sill { position: absolute; left: -10px; right: -10px; bottom: -10px; height: 10px; background: var(--trim); border-radius: 2px; }
   .sill::before { content: ""; position: absolute; left: 2px; right: 2px; top: -5px; height: 7px; background: var(--snow); border-radius: 6px 6px 0 0; }
 
@@ -182,11 +186,12 @@
     transform-origin: 50% 100%;
     animation: unfold .55s cubic-bezier(.2,1.2,.4,1);
   }
-  .letter::before { /* 우표 */
-    content: attr(data-em); position: absolute; top: 14px; right: 16px; width: 48px; height: 56px;
-    display: grid; place-items: center; font-size: 26px;
+  .stamp { /* 우표 */
+    position: absolute; top: 14px; right: 16px; width: 48px; height: 56px;
+    display: grid; place-items: center; color: var(--wall);
     background: #fff; border: 2px dashed #c9b7a5; transform: rotate(4deg);
   }
+  .stamp svg { width: 30px; height: 30px; }
   @keyframes unfold { from { transform: translateY(40px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
   .letter .when { font-size: 13px; color: #8b95a8; margin: 0; }
   .letter h2 { font-family: var(--hand); font-weight: 400; font-size: 38px; line-height: 1.1; margin: 4px 60px 14px 0; color: var(--wall-dark); }
@@ -246,6 +251,7 @@
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <article class="letter" id="letter">
+    <div class="stamp" id="m-stamp" aria-hidden="true"></div>
     <p class="when" id="m-when"></p>
     <h2 id="m-title"></h2>
     <img id="m-img" alt="">
@@ -269,10 +275,15 @@ const CONFIG = {
   subtitle: "하루에 하나씩, 불 켜진 창문을 열어줘",
   storageKey: "advent-2026",
   doors: [
-    { date: "2026-12-22", gift: 1, emoji: "❄️", title: "첫 번째 창문",   message: "크리스마스까지 하루에 하나씩!\n오늘은 1번 선물부터 열어봐.", photo: "" },
-    { date: "2026-12-23", gift: 2, emoji: "🧦", title: "두 번째 창문",   message: "여기에 하고 싶은 말을 적어줘.", photo: "" },
-    { date: "2026-12-24", gift: 3, emoji: "🕯️", title: "크리스마스 이브", message: "여기에 하고 싶은 말을 적어줘.", photo: "" },
-    { date: "2026-12-25", gift: 4, emoji: "🎄", title: "메리 크리스마스", message: "마지막 선물이야.\n메리 크리스마스!", photo: "" },
+    // icon: candle(촛불) / star(별) / wreath(리스) / tree(트리) / bell(종)
+    { date: "2026-12-22", gift: 1, box: "중간 상자", icon: "candle", title: "첫 번째 창문",
+      message: "크리스마스까지 하루에 하나씩!\n따뜻한 거 한 잔 하면서\n남은 사흘 같이 기다리자.", photo: "" },
+    { date: "2026-12-23", gift: 2, box: "큰 상자", icon: "star", title: "두 번째 창문",
+      message: "오늘은 제일 큰 선물이야.\n요즘 너무 춥잖아.", photo: "" },
+    { date: "2026-12-24", gift: 3, box: "큰 상자", icon: "wreath", title: "크리스마스 이브",
+      message: "어제 거랑 같이 하면 딱이야.\n오늘 이거 하고 나가자.", photo: "" },
+    { date: "2026-12-25", gift: 4, box: "제일 작은 상자", icon: "tree", title: "메리 크리스마스",
+      message: "제일 작은 상자지만\n제일 하고 싶었던 말이 들어 있어.", photo: "" },
   ],
   // 창문 배치 순서 (문 번호로). 빈 배열 []이면 날짜순
   layout: [3, 1, 4, 2],
@@ -281,6 +292,13 @@ const CONFIG = {
 };
 /* ===================================================================== */
 
+const ICONS = {
+  candle: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 5c4.5 5 5.5 8.5 0 13.5-5.5-5-4.5-8.5 0-13.5Z" fill="#e8742c"/><rect x="18" y="21" width="12" height="20" rx="2"/><rect x="11" y="40" width="26" height="4" rx="2"/></svg>`,
+  star: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4l4.7 13.5L43 17.8l-11.4 8.7L35.8 40.2 24 32 12.2 40.2l4.2-13.7L5 17.8l14.3-.3Z"/></svg>`,
+  wreath: `<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="22" r="14" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="15" cy="13" r="2.2" fill="#c0392b"/><circle cx="35" cy="17" r="2.2" fill="#c0392b"/><circle cx="31" cy="34" r="2.2" fill="#c0392b"/><path d="M24 36 15 30v12Zm0 0 9-6v12Z" fill="#c0392b"/></svg>`,
+  tree: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4l10 13h-5l9 12h-7l9 13H8l9-13h-7l9-12h-5Z"/><rect x="21" y="42" width="6" height="5"/></svg>`,
+  bell: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 6c-8 0-12 7-12 15v9l-4 6h32l-4-6v-9c0-8-4-15-12-15Z"/><circle cx="24" cy="41" r="4"/></svg>`,
+};
 const $ = (id) => document.getElementById(id);
 const now = () => (CONFIG.testNow ? parseDate(CONFIG.testNow) : new Date());
 
@@ -320,7 +338,7 @@ for (const d of order) {
   b.className = "win";
   b.setAttribute("aria-label", `${fmtDate(d.at)} 창문`);
   b.innerHTML = `<div class="glass"><span class="em"></span></div><div class="shutter l"></div><div class="shutter r"></div><div class="tag"><span class="d"></span><span class="m"></span></div><div class="sill"></div>`;
-  b.querySelector(".em").textContent = d.emoji;
+  b.querySelector(".em").innerHTML = ICONS[d.icon] || ICONS.star;
   b.querySelector(".d").textContent = d.at.getDate();
   b.querySelector(".m").textContent = hasTime(d.at) ? hm(d.at) : `${d.at.getMonth() + 1}월`;
   b.addEventListener("click", () => onDoor(d, b));
@@ -357,11 +375,11 @@ function onDoor(d, el) {
 }
 
 function showLetter(d) {
-  $("letter").dataset.em = d.emoji;
+  $("m-stamp").innerHTML = ICONS[d.icon] || ICONS.star;
   $("m-when").textContent = fmtDate(d.at);
   $("m-title").textContent = d.title;
   $("m-msg").textContent = d.message;
-  $("m-gift").textContent = `${d.gift}번 선물을 열어봐`;
+  $("m-gift").textContent = d.box ? `${d.gift}번 ${d.box}를 열어봐` : `${d.gift}번 선물을 열어봐`;
   const img = $("m-img");
   if (d.photo) { img.src = d.photo; img.style.display = "block"; } else { img.removeAttribute("src"); img.style.display = "none"; }
   $("modal").classList.add("show");
