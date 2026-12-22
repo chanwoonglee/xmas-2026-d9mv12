@@ -1,0 +1,13 @@
+{
+  "name": "너를 위한 선물 캘린더",
+  "short_name": "선물 캘린더",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b0f14",
+  "theme_color": "#7a1f2b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
