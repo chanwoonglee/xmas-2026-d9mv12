@@ -93,7 +93,7 @@
   .glass .mv, .glass .mh { position: absolute; background: var(--trim); z-index: 2; }
   .glass .mv { left: 50%; top: 0; height: 30%; width: 3px; transform: translateX(-50%); }
   .glass .mh { top: 30%; left: 0; right: 0; height: 4px; }
-  .glass .em { position: relative; z-index: 1; width: 46%; aspect-ratio: 1; margin-top: 26%; color: #7a3d19; opacity: 0; transition: opacity .4s .45s; }
+  .glass .em { position: relative; z-index: 1; width: 64%; aspect-ratio: 1; margin-top: 22%; color: #7a3d19; opacity: 0; transition: opacity .4s .45s; }
   .glass .em svg { width: 100%; height: 100%; display: block; }
 
   .shutter {
@@ -351,20 +351,23 @@
    - date    : 창문이 열리는 시각 "YYYY-MM-DD" 또는 "YYYY-MM-DD HH:mm" (받는 사람 폰 시간 기준)
    - title / message : 창문을 열면 나오는 편지 (줄바꿈은 \n)
    - photo   : 같은 폴더에 넣은 사진 파일명 (없으면 "")
-   - icon    : 창문 안 그림 candle / star / wreath / tree / bell
+   - gift    : 창문 안 선물 상자 크기 L 큰 / M 중간 / S 작은, wrap: 포장 색 red / green / blue / gold / cream
    ===================================================================== */
 const CONFIG = {
-  title: "크리스마스까지\n창문 네 개",
-  subtitle: "하루에 하나씩, 불 켜진 창문을 열어줘",
+  // 제목은 날짜에 따라 자동으로 바뀜 ({n} = 남은 날 수)
+  titleBefore: "크리스마스까지\n{n} 남았어",
+  titleDay: "메리\n크리스마스",
+  subtitle: "매일 창문 하나에 불이 켜져. 오늘 거 열어봐",
+  subtitleDay: "마지막 창문까지 열어봐",
   storageKey: "advent-2026-final",
   doors: [
-    { date: "2026-12-22", icon: "candle", title: "첫 번째 창문",
+    { date: "2026-12-22", gift: "L", wrap: "red", title: "첫 번째 창문",
       message: "크리스마스까지 하루에 하나씩!\n오늘부터 같이 세어보자.", photo: "" },
-    { date: "2026-12-23", icon: "star", title: "두 번째 창문",
+    { date: "2026-12-23", gift: "M", wrap: "green", title: "두 번째 창문",
       message: "이틀 남았어.\n오늘도 좋은 하루 보내.", photo: "" },
-    { date: "2026-12-24", icon: "wreath", title: "크리스마스 이브",
+    { date: "2026-12-24", gift: "L", wrap: "blue", title: "크리스마스 이브",
       message: "내일이면 크리스마스야.\n오늘 밤도 따뜻하게.", photo: "" },
-    { date: "2026-12-25", icon: "tree", title: "메리 크리스마스",
+    { date: "2026-12-25", gift: "S", wrap: "gold", title: "메리 크리스마스",
       message: "메리 크리스마스!\n올해도 고마웠어.", photo: "" },
   ],
   // 테스트용: "2026-12-24 09:00"처럼 넣으면 그 시각인 척 동작. 배포 전 반드시 null
@@ -382,6 +385,34 @@ const ICONS = {
   tree: `<svg viewBox="0 0 48 48"><path d="M24 4l10 13h-5l9 12h-7l9 13H8l9-13h-7l9-12h-5Z" fill="#2c5a46"/><circle cx="20" cy="22" r="2" fill="#c9473d"/><circle cx="28" cy="31" r="2" fill="#f2b33d"/><circle cx="18" cy="36" r="2" fill="#f2b33d"/><circle cx="30" cy="20" r="1.6" fill="#fff"/><path d="M24 1l1.4 3 3.2.3-2.4 2 .8 3.2L24 7.8l-3 1.7.8-3.2-2.4-2 3.2-.3Z" fill="#f2b33d"/><rect x="21" y="42" width="6" height="5" fill="#6b4533"/></svg>`,
   bell: `<svg viewBox="0 0 48 48"><path d="M24 6c-8 0-12 7-12 15v9l-4 6h32l-4-6v-9c0-8-4-15-12-15Z" fill="#f2b33d"/><circle cx="24" cy="41" r="4" fill="#b87a1e"/><path d="M16 6q8-5 16 0" stroke="#c9473d" stroke-width="3" fill="none"/></svg>`,
 };
+/* 선물 상자 그림: 크기별로 바닥에 맞춰 그림 */
+const WRAP = {
+  red:   { body: "#c9473d", dark: "#a63a32", ribbon: "#f2c15a", dot: "#fbe9d6" },
+  green: { body: "#2f6150", dark: "#244b3e", ribbon: "#d9534a", dot: "#8fc3a8" },
+  gold:  { body: "#e8b04f", dark: "#c99036", ribbon: "#c9473d", dot: "#fff1c9" },
+  blue:  { body: "#34558a", dark: "#27416b", ribbon: "#f2c15a", dot: "#c9d8f0" },
+  cream: { body: "#f5ead2", dark: "#dccaa6", ribbon: "#2f6150", dot: "#d9534a" },
+};
+function giftSVG(size, wrap) {
+  const c = WRAP[wrap] || WRAP.red;
+  const w = { L: 40, M: 30, S: 21 }[size] || 30;
+  const bh = w * .62, lh = w * .2, x = 24 - w / 2, by = 46 - bh, ly = by - lh + 1, rw = Math.max(3, w * .14);
+  const bow = w * .32;
+  let dots = "";
+  for (let i = 0; i < 6; i++) dots += `<circle cx="${(x + w * (.15 + (i % 3) * .3)).toFixed(1)}" cy="${(by + bh * (i < 3 ? .32 : .72)).toFixed(1)}" r="${(w * .035).toFixed(2)}" fill="${c.dot}"/>`;
+  return `<svg viewBox="0 0 48 48">
+    <ellipse cx="24" cy="46.5" rx="${w * .55}" ry="1.6" fill="#000" opacity=".18"/>
+    <rect x="${x + 1}" y="${by}" width="${w - 2}" height="${bh}" rx="1" fill="${c.body}"/>${dots}
+    <rect x="${x + 1}" y="${by}" width="${w - 2}" height="${bh * .14}" fill="${c.dark}" opacity=".6"/>
+    <rect x="${24 - rw / 2}" y="${by}" width="${rw}" height="${bh}" fill="${c.ribbon}"/>
+    <rect x="${x}" y="${ly}" width="${w}" height="${lh}" rx="1.2" fill="${c.body}"/>
+    <rect x="${24 - rw / 2}" y="${ly}" width="${rw}" height="${lh}" fill="${c.ribbon}"/>
+    <path d="M24 ${ly}C${24 - bow * .4} ${ly - bow * .9} ${24 - bow * 1.2} ${ly - bow * .7} ${24 - bow * .9} ${ly - bow * .15}C${24 - bow * .7} ${ly + bow * .1} ${24 - bow * .2} ${ly} 24 ${ly}Z" fill="${c.ribbon}"/>
+    <path d="M24 ${ly}C${24 + bow * .4} ${ly - bow * .9} ${24 + bow * 1.2} ${ly - bow * .7} ${24 + bow * .9} ${ly - bow * .15}C${24 + bow * .7} ${ly + bow * .1} ${24 + bow * .2} ${ly} 24 ${ly}Z" fill="${c.ribbon}"/>
+    <circle cx="24" cy="${ly}" r="${Math.max(1.4, w * .06)}" fill="${c.ribbon}"/>
+  </svg>`;
+}
+const pictureFor = (d) => (d.gift ? giftSVG(d.gift, d.wrap) : ICONS[d.icon] || ICONS.star);
 const TREE_CUT = `<svg viewBox="0 0 20 26"><path d="M10 0 16 8H13L18 15H14L20 22H0L6 15H2L7 8H4Z" fill="currentColor"/><rect x="8.5" y="22" width="3" height="4" fill="currentColor"/></svg>`;
 
 const $ = (id) => document.getElementById(id);
@@ -411,8 +442,16 @@ if (new URLSearchParams(location.search).has("reset")) {
 }
 const opened = loadOpened();
 
-CONFIG.title.split("\n").forEach((line, i) => { if (i) $("title").appendChild(document.createElement("br")); $("title").appendChild(document.createTextNode(line)); });
-$("subtitle").textContent = CONFIG.subtitle;
+function setTitle() {
+  const t = now(), xmas = doors[doors.length - 1].at;
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const days = Math.round((xmas - today) / 86400000);
+  const isDay = days <= 0;
+  const text = isDay ? CONFIG.titleDay : CONFIG.titleBefore.replace("{n}", days === 1 ? "하루" : `${days}일`);
+  const h = $("title"); h.textContent = "";
+  text.split("\n").forEach((line, i) => { if (i) h.appendChild(document.createElement("br")); h.appendChild(document.createTextNode(line)); });
+  $("subtitle").textContent = isDay ? CONFIG.subtitleDay : CONFIG.subtitle;
+}
 
 /* 별 */
 (function stars() {
@@ -449,7 +488,7 @@ doors.forEach((d, i) => {
     <div class="shutter l">${TREE_CUT}</div><div class="shutter r">${TREE_CUT}</div>
     <div class="tag"><span class="d"></span><span class="m"></span></div>
     <div class="box"></div><span class="today"></span>`;
-  b.querySelector(".em").innerHTML = ICONS[d.icon] || ICONS.star;
+  b.querySelector(".em").innerHTML = pictureFor(d);
   b.querySelector(".d").textContent = d.at.getDate();
   b.querySelector(".m").textContent = `${d.at.getMonth() + 1}월`;
   b.addEventListener("click", () => onDoor(d, b));
@@ -458,6 +497,7 @@ doors.forEach((d, i) => {
 });
 
 function refresh() {
+  setTitle();
   const t = now();
   for (const d of doors) {
     const el = els.get(d.no), isOpen = opened.has(d.no);
@@ -487,7 +527,7 @@ function onDoor(d, el) {
 }
 
 function showLetter(d) {
-  $("m-stamp").innerHTML = ICONS[d.icon] || ICONS.star;
+  $("m-stamp").innerHTML = pictureFor(d);
   $("m-when").textContent = fmtDate(d.at);
   $("m-title").textContent = d.title;
   $("m-msg").textContent = d.message;
