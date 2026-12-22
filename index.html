@@ -3,151 +3,168 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1a2540">
+<meta name="theme-color" content="#151d33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="선물 캘린더">
+<meta name="apple-mobile-web-app-title" content="어드벤트 캘린더">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-<title>선물 캘린더</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<title>어드벤트 캘린더</title>
 <style>
   :root {
-    --night: #1a2540;
-    --night-2: #2b3d63;
+    --page: #151d33;
     --snow: #f5f7fa;
-    --red: #c4463e;
-    --red-dark: #8f2c27;
-    --green: #2f6150;
-    --gold: #f0c25e;
-    --cream: #f3e8d2;
+    --paper: #f7efdc;
+    --paper-2: #efe2c4;
+    --red: #b8362f;
+    --red-dark: #8a2620;
+    --green: #2c5c4a;
+    --gold: #d9a845;
+    --gold-light: #f3d68a;
     --ink: #2b2a33;
     --hand: "Nanum Pen Script", cursive;
     --ui: "Gowun Dodum", "Apple SD Gothic Neo", sans-serif;
+    --num: "Playfair Display", Georgia, serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
   body {
     font-family: var(--ui); color: var(--snow);
-    background: radial-gradient(120% 70% at 50% 0%, #34497a 0%, var(--night) 55%, #131b30 100%);
+    background: radial-gradient(110% 60% at 50% 0%, #2a3a62 0%, var(--page) 60%, #0f1526 100%);
     min-height: 100svh; overflow-x: hidden;
   }
-  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
-
-  /* 전구 줄 */
-  .lights { position: absolute; top: 0; left: 0; width: 100%; height: 70px; z-index: 2; pointer-events: none; }
-  .lights .bulb { animation: twinkle 3s ease-in-out infinite; }
-  .lights .bulb:nth-of-type(3n) { animation-delay: -1s; }
-  .lights .bulb:nth-of-type(3n+1) { animation-delay: -2s; }
-  @keyframes twinkle { 50% { opacity: .45; } }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 
   main {
-    position: relative; z-index: 1; max-width: 440px; margin: 0 auto;
-    padding: max(78px, calc(env(safe-area-inset-top) + 60px)) 20px max(24px, env(safe-area-inset-bottom));
-    min-height: 100svh; display: flex; flex-direction: column;
-  }
-  header { text-align: center; }
-  h1 {
-    font-family: var(--hand); font-weight: 400; margin: 0;
-    font-size: clamp(46px, 13vw, 58px); line-height: .95; letter-spacing: -.01em;
-  }
-  .sub { margin: 10px 0 0; font-size: 15px; color: #c6d0e4; }
-
-  .today {
-    margin: 20px auto 0; padding: 10px 18px; border-radius: 999px;
-    background: rgba(240,194,94,.14); color: var(--gold);
-    font-size: 15px; text-align: center; width: fit-content; max-width: 100%;
+    position: relative; z-index: 1; max-width: 430px; margin: 0 auto;
+    padding: max(22px, calc(env(safe-area-inset-top) + 10px)) 16px max(22px, env(safe-area-inset-bottom));
+    min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
   }
 
-  /* 상자 진열 */
-  .shelf {
-    margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr;
-    column-gap: 14px; row-gap: 30px; align-items: end;
+  /* ── 캘린더 카드 ───────────────────────── */
+  .card {
+    position: relative; padding: 10px; border-radius: 14px;
+    background: linear-gradient(135deg, #f3d68a, #b8862e 30%, #f6e2a6 50%, #a8782a 75%, #e9c46f);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
   }
-  .gift {
-    position: relative; border: 0; background: none; padding: 0; margin: 0;
-    font: inherit; color: inherit; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    min-height: 200px;
+  .board {
+    position: relative; aspect-ratio: 360 / 540; border-radius: 6px; overflow: hidden;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.25);
   }
-  .gift:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
-  .gift .art { position: relative; width: var(--w, 100%); transition: filter .4s; }
-  .gift .art svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .gift .floor {
-    width: calc(var(--w, 100%) * 1.05); height: 12px; margin-top: -6px;
-    background: radial-gradient(closest-side, rgba(0,0,0,.35), transparent); border-radius: 50%;
-  }
-  .gift .date { margin-top: 8px; font-size: 14px; color: #c6d0e4; }
-  .gift .date b { font-family: var(--hand); font-weight: 400; font-size: 26px; color: var(--snow); margin-right: 2px; }
+  .board > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-  .lid { transform-box: fill-box; transform-origin: 0% 100%; transition: transform .8s cubic-bezier(.3,1.4,.5,1); }
-
-  /* 잠긴 상자 */
-  .gift.locked .art { filter: saturate(.7) brightness(.82); }
-  .gift .badge {
-    position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
-    font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-    background: rgba(15,22,40,.75); color: #c6d0e4;
+  .card-title {
+    position: absolute; top: 3.5%; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none;
+  }
+  .card-title .small {
+    font-family: var(--num); font-style: italic; font-size: clamp(13px, 3.6vw, 16px);
+    color: var(--gold-light); letter-spacing: .04em;
+  }
+  .card-title h1 {
+    font-family: var(--hand); font-weight: 400; margin: 0; color: #fff;
+    font-size: clamp(36px, 10.5vw, 46px); line-height: 1;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25);
   }
 
-  /* 오늘 여는 상자 */
-  .gift.ready .art { animation: hop 1.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(240,194,94,.55)); }
-  @keyframes hop { 0%, 100% { transform: translateY(0); } 15% { transform: translateY(-10px) rotate(-2deg); } 30% { transform: translateY(0); } 40% { transform: translateY(-4px) rotate(1deg); } 50% { transform: translateY(0); } }
-  .gift.ready .badge {
-    top: -10px; background: var(--gold); color: #3a2a10; font-size: 13px; padding: 6px 12px;
-    box-shadow: 0 4px 14px rgba(240,194,94,.45);
+  /* ── 문 ───────────────────────── */
+  .slot {
+    position: absolute; z-index: 3; border: 0; padding: 0; background: none; cursor: pointer;
+    font: inherit; color: inherit; perspective: 700px;
   }
-  .gift.ready .badge::after {
-    content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px;
-    background: var(--gold); transform: translateX(-50%) rotate(45deg);
+  .slot:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 4px; border-radius: 4px; }
+  .slot .inside {
+    position: absolute; inset: 0; border-radius: 3px; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #fff8e6 0%, #f4dca0 70%, #e2bb68 100%);
+    box-shadow: inset 0 4px 10px rgba(80,40,0,.45);
+    display: grid; place-items: center;
   }
-  .gift.ready .date b { color: var(--gold); }
+  .slot .inside svg { width: 62%; height: 62%; max-width: 90px; }
+  .slot .cut { /* 오려낸 점선 */
+    position: absolute; inset: -1px; border: 1.5px dashed rgba(255,255,255,.75); border-radius: 4px; pointer-events: none; z-index: 4;
+  }
+  .leaf {
+    position: absolute; top: 0; bottom: 0; z-index: 3;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,.6), transparent 40%),
+      linear-gradient(160deg, var(--paper), var(--paper-2));
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    backface-visibility: hidden;
+    transition: transform 1s cubic-bezier(.25,1.2,.4,1);
+    display: grid; place-items: center;
+  }
+  .leaf::before { /* 이중 테두리 */
+    content: ""; position: absolute; inset: 5px; border: 1.5px solid var(--red); border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--gold);
+  }
+  .leaf.full { left: 0; right: 0; transform-origin: left center; border-radius: 3px; }
+  .leaf.l { left: 0; width: 50%; transform-origin: left center; border-radius: 3px 0 0 3px; }
+  .leaf.r { right: 0; width: 50%; transform-origin: right center; border-radius: 0 3px 3px 0; }
+  .leaf .n {
+    position: relative; font-family: var(--num); font-style: italic; font-weight: 700;
+    color: var(--red); font-size: clamp(28px, 9vw, 40px); line-height: 1;
+  }
+  .leaf .holly { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; }
+  .leaf.r .n, .leaf.l .n { font-size: clamp(26px, 8vw, 36px); }
+  .leaf .pull { /* 손잡이 */
+    position: absolute; right: 9px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+    border-radius: 50%; background: var(--gold); box-shadow: 0 1px 1px rgba(0,0,0,.3);
+  }
+  .leaf.r .pull { right: auto; left: 9px; }
 
-  /* 열린 상자 */
-  .gift.open .lid { transform: translate(4%, -55%) rotate(-10deg); }
-  .gift.open .ribbon-v-body, .gift.open .bow { opacity: 0; }
-  .gift.open .badge { display: none; }
-  .gift.open .date::after { content: " ✓"; color: #7fc9a3; }
+  /* 오늘 열 문 */
+  .slot.ready .leaf.full { transform: rotateY(-9deg); }
+  .slot.ready .leaf.l { transform: rotateY(-9deg); }
+  .slot.ready .leaf.r { transform: rotateY(9deg); }
+  .slot.ready .cut { border-color: var(--gold-light); animation: glow 1.8s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 14px 4px rgba(243,214,138,.75); } }
+  .slot .today {
+    position: absolute; left: 50%; top: -14px; transform: translateX(-50%); z-index: 6;
+    background: var(--gold-light); color: #4a3208; font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    white-space: nowrap; display: none; box-shadow: 0 3px 10px rgba(0,0,0,.35);
+  }
+  .slot.ready .today { display: block; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translate(-50%, -4px); } }
 
-  .gift.shake .art { animation: shake .45s; }
-  @keyframes shake { 20%{transform:rotate(-4deg)} 40%{transform:rotate(4deg)} 60%{transform:rotate(-2deg)} 80%{transform:rotate(1deg)} }
+  /* 열린 문 */
+  .slot.open .leaf.full, .slot.open .leaf.l { transform: rotateY(-118deg); }
+  .slot.open .leaf.r { transform: rotateY(118deg); }
 
-  .hint { text-align: center; font-size: 12px; margin: auto 0 0; padding-top: 28px; color: #8f9bb5; }
+  .slot.shake .leaf { animation: shake .45s; }
+  @keyframes shake { 25% { margin-left: -3px; } 50% { margin-left: 3px; } 75% { margin-left: -2px; } }
 
-  /* 편지 */
+  .status { margin: 18px 0 0; text-align: center; font-size: 15px; color: var(--gold-light); }
+  .hint { margin: 6px 0 0; text-align: center; font-size: 12px; color: #8f9bb5; }
+
+  /* ── 편지 ───────────────────────── */
   .modal {
     position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
-    background: rgba(10,16,30,.72); padding: 22px;
+    background: rgba(10,14,26,.74); padding: 22px;
   }
   .modal.show { display: flex; }
   .letter {
-    position: relative; width: 100%; max-width: 380px; max-height: 88svh; overflow-y: auto;
-    background-color: #fbfaf6;
-    background-image: repeating-linear-gradient(180deg, transparent 0 33px, #dfe5ee 33px 34px);
-    background-position: 0 14px;
-    color: var(--ink); border-radius: 4px; padding: 30px 26px 24px;
-    box-shadow: 0 30px 70px rgba(0,0,0,.5);
+    position: relative; width: 100%; max-width: 370px; max-height: 88svh; overflow-y: auto;
+    background-color: #fbf8f0; border-radius: 6px; padding: 26px 24px 22px; color: var(--ink);
+    box-shadow: 0 30px 70px rgba(0,0,0,.55), inset 0 0 0 6px #fbf8f0, inset 0 0 0 7.5px var(--gold);
     animation: unfold .55s cubic-bezier(.2,1.2,.4,1);
+    text-align: center;
   }
   @keyframes unfold { from { transform: translateY(40px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
-  .letter .when { font-size: 13px; color: #8b95a8; margin: 0; }
-  .letter h2 { font-family: var(--hand); font-weight: 400; font-size: 38px; line-height: 1.1; margin: 4px 0 14px; color: var(--red-dark); }
+  .letter .pic { width: 92px; height: 92px; margin: 2px auto 8px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle, #fff8e6, #f4dca0); box-shadow: inset 0 0 0 3px var(--gold-light); }
+  .letter .pic svg { width: 60%; height: 60%; }
+  .letter .day { font-family: var(--num); font-style: italic; font-weight: 700; color: var(--red); font-size: 20px; margin: 0; }
+  .letter h2 { font-family: var(--hand); font-weight: 400; font-size: 38px; line-height: 1.1; margin: 4px 0 12px; color: var(--green); }
   .letter img { width: 100%; border: 8px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.15); transform: rotate(-1.5deg); margin: 4px 0 16px; display: none; }
-  .letter .msg { font-family: var(--hand); font-size: 27px; line-height: 34px; white-space: pre-line; margin: 0 0 18px; }
-  .giftno {
-    display: flex; align-items: center; gap: 12px; margin: 0 0 20px; padding: 12px 14px;
-    background: #fff; border: 1.5px dashed #d5c6b4; border-radius: 8px; font-size: 15px;
-  }
-  .giftno .mini { width: 44px; flex: none; }
-  .giftno .mini svg { display: block; width: 100%; height: auto; }
-  .giftno b { display: block; font-size: 17px; color: var(--red-dark); font-weight: 400; }
+  .letter .msg { font-family: var(--hand); font-size: 27px; line-height: 1.35; white-space: pre-line; margin: 0 0 20px; }
   .close {
-    display: block; width: 100%; border: 0; padding: 14px; border-radius: 6px;
+    display: block; width: 100%; border: 0; padding: 13px; border-radius: 6px;
     background: var(--red); color: #fff; font: inherit; font-size: 16px; cursor: pointer;
   }
   .close:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
@@ -155,8 +172,7 @@
   .toast {
     position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 30;
     transform: translate(-50%, 20px); opacity: 0; transition: .3s;
-    background: var(--ink); color: var(--snow); padding: 11px 18px; border-radius: 8px;
-    font-size: 14px; white-space: nowrap;
+    background: var(--ink); color: var(--snow); padding: 11px 18px; border-radius: 8px; font-size: 14px; white-space: nowrap;
   }
   .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
@@ -168,25 +184,102 @@
 </head>
 <body>
 <canvas id="snow"></canvas>
-<svg class="lights" id="lights" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"></svg>
 <main>
-  <header>
-    <h1 id="title"></h1>
-    <p class="sub" id="subtitle"></p>
-  </header>
-  <div class="today" id="status" role="status"></div>
-  <section class="shelf" id="board" aria-label="선물 상자"></section>
-  <p class="hint">열어본 상자는 다시 눌러서 편지를 볼 수 있어요</p>
+  <div class="card">
+    <div class="board" id="board">
+      <svg class="scene" viewBox="0 0 360 540" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#16224a"/><stop offset=".55" stop-color="#2d4479"/><stop offset="1" stop-color="#5a6fa0"/>
+          </linearGradient>
+          <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dff0"/>
+          </linearGradient>
+          <radialGradient id="win" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f0b850"/></radialGradient>
+          <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="360" height="540" fill="url(#sky)"/>
+        <g id="stars" fill="#fff"></g>
+        <!-- 달 -->
+        <mask id="moonmask"><rect width="360" height="540" fill="#fff"/><circle cx="318" cy="120" r="21" fill="#000"/></mask>
+        <circle cx="304" cy="128" r="22" fill="#fdf1cf" mask="url(#moonmask)"/>
+
+        <!-- 먼 언덕 -->
+        <path d="M0 382 Q70 344 150 368 T300 356 T360 362 V540 H0Z" fill="#b9c8e2"/>
+        <!-- 먼 집들 -->
+        <g fill="#41557f">
+          <rect x="22" y="352" width="26" height="22"/><path d="M18 354 35 338 52 354Z"/>
+          <rect x="300" y="344" width="30" height="24"/><path d="M296 346 315 328 334 346Z"/>
+        </g>
+        <g fill="#f3c766"><rect x="31" y="360" width="6" height="7"/><rect x="311" y="352" width="7" height="8"/></g>
+
+        <!-- 트리 -->
+        <g>
+          <circle cx="180" cy="250" r="120" fill="url(#halo)" opacity=".35"/>
+          <path d="M180 112 236 214H214L262 300H236L284 386H76L124 300H98L146 214H124Z" fill="#1f4a3b"/>
+          <path d="M180 112 236 214H214L262 300H236L284 386H180Z" fill="#183c30"/>
+          <path d="M146 214Q180 232 214 214M124 300Q180 326 236 300" fill="none" stroke="#e9c46f" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+          <path d="M124 214Q180 248 236 214" fill="none" stroke="#f6efe0" stroke-width="2" opacity="0"/>
+          <rect x="170" y="386" width="20" height="22" fill="#4a3024"/>
+          <g>
+            <circle cx="160" cy="196" r="5" fill="#d64a3f"/><circle cx="204" cy="244" r="5" fill="#e9c46f"/>
+            <circle cx="140" cy="276" r="5.5" fill="#e9c46f"/><circle cx="222" cy="330" r="6" fill="#d64a3f"/>
+            <circle cx="132" cy="356" r="6" fill="#6fb5d6"/><circle cx="192" cy="178" r="4.5" fill="#6fb5d6"/>
+            <circle cx="248" cy="372" r="6" fill="#e9c46f"/><circle cx="176" cy="300" r="5" fill="#d64a3f"/>
+          </g>
+          <!-- 별 -->
+          <circle cx="180" cy="106" r="24" fill="url(#halo)"/>
+          <path d="M180 88l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1Z" fill="#f3d68a"/>
+        </g>
+
+        <!-- 앞 눈 언덕 -->
+        <path d="M0 404 Q90 380 180 400 T360 392 V540 H0Z" fill="url(#hill)"/>
+
+        <!-- 왼쪽 집 -->
+        <g>
+          <rect x="16" y="392" width="78" height="56" fill="#9c3a32"/>
+          <path d="M8 396 55 356 102 396Z" fill="#5a2e2b"/>
+          <path d="M8 396 55 356 102 396 96 396 86 388 76 394 66 384 55 390 44 382 34 392 22 386 14 396Z" fill="#fff"/>
+          <rect x="28" y="408" width="18" height="18" fill="url(#win)"/><rect x="64" y="408" width="18" height="18" fill="url(#win)"/>
+          <path d="M37 408v18M28 417h18M73 408v18M64 417h18" stroke="#9c3a32" stroke-width="2"/>
+          <rect x="74" y="362" width="10" height="22" fill="#6e2a25"/>
+        </g>
+        <!-- 오른쪽 집 -->
+        <g>
+          <rect x="268" y="388" width="76" height="60" fill="#2c5c4a"/>
+          <path d="M260 392 306 352 352 392Z" fill="#3a2a2e"/>
+          <path d="M260 392 306 352 352 392 344 392 336 384 326 390 316 380 306 388 296 380 286 390 274 384 266 392Z" fill="#fff"/>
+          <rect x="296" y="418" width="20" height="30" fill="#5a3a24"/><circle cx="306" cy="410" r="7" fill="none" stroke="#3f8a62" stroke-width="3"/>
+          <rect x="276" y="402" width="14" height="14" fill="url(#win)"/><rect x="322" y="402" width="14" height="14" fill="url(#win)"/>
+        </g>
+        <!-- 앞쪽 눈 -->
+        <path d="M0 440 Q120 420 240 438 T360 432 V540 H0Z" fill="#fff"/>
+        <g fill="#203f34">
+          <path d="M112 468 124 446 136 468Z"/><path d="M106 482 124 456 142 482Z"/>
+          <path d="M228 470 238 452 248 470Z"/><path d="M224 482 238 460 252 482Z"/>
+        </g>
+        <g id="glitter"></g>
+      </svg>
+
+      <div class="card-title">
+        <div class="small">Advent Calendar</div>
+        <h1 id="title"></h1>
+      </div>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status"></p>
+  <p class="hint">열어본 문은 다시 눌러서 편지를 볼 수 있어요</p>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <article class="letter">
-    <p class="when" id="m-when"></p>
+    <div class="pic" id="m-pic"></div>
+    <p class="day" id="m-day"></p>
     <h2 id="m-title"></h2>
     <img id="m-img" alt="">
     <p class="msg" id="m-msg"></p>
-    <div class="giftno"><div class="mini" id="m-mini"></div><div><b id="m-gift"></b><span id="m-gift-sub"></span></div></div>
-    <button class="close" id="m-close">편지 접기</button>
+    <button class="close" id="m-close">닫기</button>
   </article>
 </div>
 <div class="toast" id="toast"></div>
@@ -194,67 +287,38 @@
 <script>
 /* =====================================================================
    ✏️ 여기만 고치면 됩니다
-   - date    : 상자가 열리는 시각 "YYYY-MM-DD" 또는 "YYYY-MM-DD HH:mm" (받는 사람 폰 시간 기준)
-   - gift    : 실제 상자에 붙인 번호표
-   - size    : 화면 속 상자 크기 "L" 큰 / "M" 중간 / "S" 작은
-   - wrap    : 포장지 red / green / cream / gold
-   - message : 편지 내용 (줄바꿈은 \n)
+   - date    : 문이 열리는 시각 "YYYY-MM-DD" 또는 "YYYY-MM-DD HH:mm" (받는 사람 폰 시간 기준)
+   - title / message : 문을 열면 나오는 편지 (줄바꿈은 \n)
    - photo   : 같은 폴더에 넣은 사진 파일명 (없으면 "")
+   - pic     : 문 안쪽 그림 ornament / gingerbread / candle / star / bell
+   - at      : 그림 위 문 위치·크기 [x, y, 너비, 높이] (360×540 기준). double: true면 양문
    ===================================================================== */
 const CONFIG = {
-  title: "크리스마스까지\n상자 네 개",
-  subtitle: "날짜가 된 상자부터 하나씩 열어줘",
+  title: "크리스마스까지 나흘",
   storageKey: "advent-2026",
   doors: [
-    { date: "2026-12-22", gift: 1, size: "M", wrap: "red",   title: "첫 번째 상자",
-      message: "크리스마스까지 하루에 하나씩!\n오늘은 첫 번째 선물이야.", photo: "" },
-    { date: "2026-12-23", gift: 2, size: "L", wrap: "green", title: "두 번째 상자",
-      message: "크리스마스까지 이틀 남았어.\n오늘은 두 번째 선물이야.", photo: "" },
-    { date: "2026-12-24", gift: 3, size: "L", wrap: "cream", title: "크리스마스 이브",
-      message: "내일이면 크리스마스야.\n오늘은 세 번째 선물이야.", photo: "" },
-    { date: "2026-12-25", gift: 4, size: "S", wrap: "gold",  title: "메리 크리스마스",
-      message: "메리 크리스마스!\n오늘은 마지막 선물이야.", photo: "" },
+    { date: "2026-12-22", pic: "ornament",    at: [22, 170, 84, 100],
+      title: "12월 22일", message: "크리스마스까지 하루에 하나씩!\n오늘부터 같이 세어보자.", photo: "" },
+    { date: "2026-12-23", pic: "gingerbread", at: [256, 196, 82, 96],
+      title: "12월 23일", message: "이틀 남았어.\n오늘도 좋은 하루 보내.", photo: "" },
+    { date: "2026-12-24", pic: "candle",      at: [142, 288, 76, 86],
+      title: "크리스마스 이브", message: "내일이면 크리스마스야.\n오늘 밤도 따뜻하게.", photo: "" },
+    { date: "2026-12-25", pic: "star",        at: [98, 446, 164, 80], double: true,
+      title: "메리 크리스마스", message: "메리 크리스마스!\n올해도 고마웠어.", photo: "" },
   ],
   // 테스트용: "2026-12-24 09:00"처럼 넣으면 그 시각인 척 동작. 배포 전 반드시 null
   testNow: null,
 };
 /* ===================================================================== */
 
-const WRAPS = {
-  red:   { body: "#c4463e", dark: "#9c332d", pat: "#f3e8d2", ribbon: "#f0c25e", kind: "dots" },
-  green: { body: "#2f6150", dark: "#234a3d", pat: "#4f8a72", ribbon: "#d9534a", kind: "stripes" },
-  cream: { body: "#f1e4c8", dark: "#d9c7a3", pat: "#c4463e", ribbon: "#2f6150", kind: "dots" },
-  gold:  { body: "#e8b04f", dark: "#c48f34", pat: "#f6d48c", ribbon: "#c4463e", kind: "stripes" },
+const PICS = {
+  ornament: `<svg viewBox="0 0 64 64"><path d="M32 4v8" stroke="#b8862e" stroke-width="2"/><circle cx="32" cy="4" r="3" fill="none" stroke="#b8862e" stroke-width="2"/><rect x="25" y="11" width="14" height="8" rx="2" fill="#d9a845"/><circle cx="32" cy="40" r="22" fill="#b8362f"/><path d="M11 36q21 9 42 0M11 46q21 9 42 0" stroke="#f3d68a" stroke-width="3" fill="none"/><circle cx="24" cy="30" r="5" fill="#fff" opacity=".35"/></svg>`,
+  gingerbread: `<svg viewBox="0 0 64 64"><path d="M32 6a10 10 0 0 1 9 15h10a6 6 0 0 1 0 12h-7l6 18a6 6 0 0 1-11 4l-7-12-7 12a6 6 0 0 1-11-4l6-18h-7a6 6 0 0 1 0-12h10a10 10 0 0 1 9-15Z" fill="#b5703a"/><circle cx="28" cy="15" r="1.8" fill="#3a2010"/><circle cx="36" cy="15" r="1.8" fill="#3a2010"/><path d="M28 20q4 3 8 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="32" cy="30" r="2.2" fill="#b8362f"/><circle cx="32" cy="38" r="2.2" fill="#2c5c4a"/><path d="M14 25h4M46 25h4M21 52l3-2M43 52l-3-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  candle: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="14" rx="9" ry="12" fill="#ffe7a0" opacity=".5"/><path d="M32 4c5 6 6 10 0 16-6-6-5-10 0-16Z" fill="#f08a2c"/><path d="M32 10c2 3 2 5 0 8-2-3-2-5 0-8Z" fill="#ffe7a0"/><rect x="23" y="22" width="18" height="30" rx="2" fill="#f7efdc"/><path d="M23 30h18" stroke="#b8362f" stroke-width="3"/><path d="M14 52h36l-4 6H18Z" fill="#2c5c4a"/><circle cx="16" cy="52" r="3" fill="#b8362f"/><circle cx="48" cy="52" r="3" fill="#b8362f"/></svg>`,
+  star: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff3c4" opacity=".6"/><path d="M32 6l7.6 17.6 19 1.8-14.4 12.6 4.2 18.6L32 46.8 15.6 56.6l4.2-18.6L5.4 25.4l19-1.8Z" fill="#e2b04a" stroke="#b8862e" stroke-width="2" stroke-linejoin="round"/><circle cx="26" cy="26" r="3" fill="#fff" opacity=".6"/></svg>`,
+  bell: `<svg viewBox="0 0 64 64"><path d="M32 8c-11 0-16 9-16 20v12l-6 8h44l-6-8V28c0-11-5-20-16-20Z" fill="#e2b04a"/><circle cx="32" cy="53" r="5" fill="#b8862e"/><path d="M22 8q10-6 20 0" stroke="#b8362f" stroke-width="4" fill="none"/></svg>`,
 };
-const SIZE_W = { L: "100%", M: "80%", S: "60%" };
-const SIZE_NAME = { L: "큰 상자", M: "중간 상자", S: "작은 상자" };
-
-let uid = 0;
-function boxSVG(wrapKey) {
-  const w = WRAPS[wrapKey] || WRAPS.red, id = "p" + (uid++);
-  const pattern = w.kind === "dots"
-    ? `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="${w.pat}"/><circle cx="9" cy="9" r="1.8" fill="${w.pat}"/></pattern>`
-    : `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="14" fill="${w.body}"/><rect width="5" height="14" fill="${w.pat}"/></pattern>`;
-  return `<svg viewBox="0 0 120 110">
-    <defs>${pattern}</defs>
-    <rect x="12" y="44" width="96" height="64" rx="3" fill="${w.body}"/>
-    <rect x="12" y="44" width="96" height="64" rx="3" fill="url(#${id})" opacity="${w.kind === "dots" ? .9 : 1}"/>
-    <rect x="12" y="44" width="96" height="8" fill="${w.dark}" opacity=".55"/>
-    <rect class="ribbon-v-body" x="53" y="44" width="14" height="64" fill="${w.ribbon}"/>
-    <g class="lid">
-      <rect x="6" y="30" width="108" height="18" rx="3" fill="${w.body}"/>
-      <rect x="6" y="30" width="108" height="18" rx="3" fill="url(#${id})" opacity="${w.kind === "dots" ? .9 : 1}"/>
-      <rect x="6" y="44" width="108" height="4" fill="${w.dark}" opacity=".6"/>
-      <rect x="53" y="30" width="14" height="18" fill="${w.ribbon}"/>
-      <g class="bow" fill="${w.ribbon}">
-        <path d="M60 30C48 12 30 14 34 24c3 7 16 7 26 6Z"/>
-        <path d="M60 30C72 12 90 14 86 24c-3 7-16 7-26 6Z"/>
-        <path d="M58 30 50 44h6l4-8 4 8h6l-8-14Z" opacity=".9"/>
-        <circle cx="60" cy="29" r="5"/>
-      </g>
-    </g>
-  </svg>`;
-}
+const HOLLY = `<svg class="holly" viewBox="0 0 24 24"><path d="M12 12C9 6 3 7 2 9c3 0 4 2 3 4 3-2 5-1 7-1Z" fill="#2c5c4a"/><path d="M12 12c3-6 9-5 10-3-3 0-4 2-3 4-3-2-5-1-7-1Z" fill="#3f7a62"/><circle cx="10.5" cy="13.5" r="2" fill="#b8362f"/><circle cx="13.5" cy="14" r="2" fill="#b8362f"/></svg>`;
 
 const $ = (id) => document.getElementById(id);
 const now = () => (CONFIG.testNow ? parseDate(CONFIG.testNow) : new Date());
@@ -264,9 +328,7 @@ function parseDate(s) {
   const [hh, mm] = t.split(":").map(Number);
   return new Date(y, m - 1, day, hh, mm);
 }
-const hm = (dt) => `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-const hasTime = (dt) => dt.getHours() || dt.getMinutes();
-const fmtDate = (dt) => `${dt.getMonth() + 1}월 ${dt.getDate()}일${hasTime(dt) ? " " + hm(dt) : ""}`;
+const fmtDate = (dt) => `${dt.getMonth() + 1}월 ${dt.getDate()}일`;
 function fmtRemain(ms) {
   const m = Math.ceil(ms / 60000);
   const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
@@ -277,24 +339,34 @@ function fmtRemain(ms) {
 function loadOpened() { try { return new Set(JSON.parse(localStorage.getItem(CONFIG.storageKey) || "[]")); } catch { return new Set(); } }
 function saveOpened(set) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify([...set])); } catch {} }
 
-const doors = CONFIG.doors.map((d, i) => ({ ...d, no: i + 1, at: parseDate(d.date) }));
+const doors = CONFIG.doors.map((d, i) => ({ ...d, no: i + 1, when: parseDate(d.date) }));
 const opened = loadOpened();
+$("title").textContent = CONFIG.title;
 
-CONFIG.title.split("\n").forEach((line, i) => { if (i) $("title").appendChild(document.createElement("br")); $("title").appendChild(document.createTextNode(line)); });
-$("subtitle").textContent = CONFIG.subtitle;
+/* 별·금박 반짝이 (고정 시드라 매번 같은 모양) */
+(function decorate() {
+  let s = 7; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  let stars = "";
+  for (let i = 0; i < 46; i++) stars += `<circle cx="${(rnd() * 360).toFixed(1)}" cy="${(rnd() * 330).toFixed(1)}" r="${(rnd() * 1.1 + .4).toFixed(2)}" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`;
+  document.getElementById("stars").innerHTML = stars;
+  let g = "";
+  for (let i = 0; i < 70; i++) g += `<circle cx="${(rnd() * 360).toFixed(1)}" cy="${(rnd() * 540).toFixed(1)}" r="${(rnd() * .9 + .4).toFixed(2)}" fill="#f3d68a" opacity="${(rnd() * .5 + .35).toFixed(2)}"/>`;
+  document.getElementById("glitter").innerHTML = g;
+})();
 
 const board = $("board");
 const els = new Map();
 for (const d of doors) {
+  const [x, y, w, h] = d.at;
   const b = document.createElement("button");
-  b.className = "gift";
-  b.setAttribute("aria-label", `${fmtDate(d.at)} 상자`);
-  b.innerHTML = `<div class="art"></div><div class="floor"></div><div class="date"></div><span class="badge"></span>`;
-  b.style.setProperty("--w", SIZE_W[d.size] || "90%");
-  b.querySelector(".art").innerHTML = boxSVG(d.wrap);
-  const date = b.querySelector(".date");
-  const strong = document.createElement("b"); strong.textContent = d.at.getDate();
-  date.append(`${d.at.getMonth() + 1}월 `, strong, "일");
+  b.className = "slot";
+  b.style.cssText = `left:${x / 3.6}%;top:${y / 5.4}%;width:${w / 3.6}%;height:${h / 5.4}%`;
+  b.setAttribute("aria-label", `${fmtDate(d.when)} 문`);
+  const day = d.when.getDate();
+  const leaves = d.double
+    ? `<div class="leaf l"><span class="n">${String(day)[0]}</span><span class="pull"></span></div><div class="leaf r">${HOLLY}<span class="n">${String(day).slice(1)}</span><span class="pull"></span></div>`
+    : `<div class="leaf full">${HOLLY}<span class="n">${day}</span><span class="pull"></span></div>`;
+  b.innerHTML = `<div class="inside">${PICS[d.pic] || PICS.star}</div>${leaves}<span class="cut"></span><span class="today">오늘 열어요</span>`;
   b.addEventListener("click", () => onDoor(d, b));
   board.appendChild(b);
   els.set(d.no, b);
@@ -303,44 +375,39 @@ for (const d of doors) {
 function refresh() {
   const t = now();
   for (const d of doors) {
-    const el = els.get(d.no), badge = el.querySelector(".badge");
-    const isOpen = opened.has(d.no), unlocked = t >= d.at;
+    const el = els.get(d.no), isOpen = opened.has(d.no);
     el.classList.toggle("open", isOpen);
-    el.classList.toggle("ready", unlocked && !isOpen);
-    el.classList.toggle("locked", !unlocked);
-    if (isOpen) badge.textContent = "열었어요";
-    else if (unlocked) badge.textContent = "오늘 열어요";
-    else { const days = Math.ceil((d.at - t) / 86400000); badge.textContent = days >= 1 ? `D-${days}` : `${fmtRemain(d.at - t)} 뒤`; }
+    el.classList.toggle("ready", t >= d.when && !isOpen);
+    const sameDay = t.toDateString() === d.when.toDateString();
+    el.querySelector(".today").textContent = sameDay ? "오늘 열어요" : "아직 안 열었어요";
   }
-  const ready = doors.filter((d) => t >= d.at && !opened.has(d.no));
-  const next = doors.find((d) => t < d.at);
+  const ready = doors.filter((d) => t >= d.when && !opened.has(d.no));
+  const next = doors.find((d) => t < d.when);
   let s;
-  if (ready.length === 1) s = `오늘은 ${ready[0].at.getDate()}일 상자를 열 차례예요`;
-  else if (ready.length > 1) s = `열 수 있는 상자가 ${ready.length}개 있어요`;
-  else if (next) s = `다음 상자는 ${fmtRemain(next.at - t)} 뒤에 열려요`;
-  else s = "상자를 모두 열었어요. 메리 크리스마스!";
+  if (ready.length === 1) s = `오늘은 ${ready[0].when.getDate()}일 문을 열 차례예요`;
+  else if (ready.length > 1) s = `열 수 있는 문이 ${ready.length}개 있어요`;
+  else if (next) s = `다음 문은 ${fmtRemain(next.when - t)} 뒤에 열려요`;
+  else s = "모든 문을 열었어요. 메리 크리스마스!";
   $("status").textContent = s;
 }
 
 function onDoor(d, el) {
   const t = now();
-  if (t < d.at) {
+  if (t < d.when) {
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
-    toast(`${fmtDate(d.at)}에 열 수 있어요`);
+    toast(`${fmtDate(d.when)}에 열 수 있어요`);
     return;
   }
   const first = !opened.has(d.no);
   opened.add(d.no); saveOpened(opened); refresh();
-  setTimeout(() => showLetter(d), first ? 800 : 0);
+  setTimeout(() => showLetter(d), first ? 1000 : 0);
 }
 
 function showLetter(d) {
-  $("m-when").textContent = fmtDate(d.at);
+  $("m-pic").innerHTML = PICS[d.pic] || PICS.star;
+  $("m-day").textContent = `December ${d.when.getDate()}`;
   $("m-title").textContent = d.title;
   $("m-msg").textContent = d.message;
-  $("m-mini").innerHTML = boxSVG(d.wrap);
-  $("m-gift").textContent = `${d.gift}번 상자를 열어봐`;
-  $("m-gift-sub").textContent = `${SIZE_NAME[d.size] || ""} · 번호표 ${d.gift}번`;
   const img = $("m-img");
   if (d.photo) { img.src = d.photo; img.style.display = "block"; } else { img.removeAttribute("src"); img.style.display = "none"; }
   $("modal").classList.add("show");
@@ -355,19 +422,6 @@ function toast(msg) {
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
-
-/* 전구 줄 */
-(function lights() {
-  const svg = $("lights"), colors = ["#f0c25e", "#e8574d", "#7fc9a3", "#f6efe0"];
-  svg.innerHTML = `<path id="wire" d="M-10 6 Q100 50 200 16 T410 6" fill="none" stroke="#0d1424" stroke-width="2"/>`;
-  const wire = $("wire"), len = wire.getTotalLength(), n = 14;
-  let html = "";
-  for (let i = 1; i < n; i++) {
-    const p = wire.getPointAtLength((len * i) / n), c = colors[i % colors.length];
-    html += `<g class="bulb"><rect x="${p.x - 2}" y="${p.y - 1}" width="4" height="4" fill="#0d1424"/><ellipse cx="${p.x}" cy="${p.y + 9}" rx="11" ry="12" fill="${c}" opacity=".18"/><ellipse cx="${p.x}" cy="${p.y + 8}" rx="4" ry="6.5" fill="${c}"/></g>`;
-  }
-  svg.insertAdjacentHTML("beforeend", html);
-})();
 
 /* 눈 */
 (function snow() {
