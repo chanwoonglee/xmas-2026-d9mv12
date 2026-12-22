@@ -139,8 +139,7 @@
   /* 열 차례: 트리 구멍으로 불빛, 덧문 살짝 */
   .win.ready .glass { background: radial-gradient(circle at 50% 50%, #fff0c4, var(--light) 60%, #eaa645); }
   .win.ready .shutter svg { color: #ffe3a0; filter: drop-shadow(0 0 4px rgba(255,210,122,.9)); }
-  .win.ready .shutter.l { transform: rotateY(-12deg); }
-  .win.ready .shutter.r { transform: rotateY(12deg); }
+  .win.ready .shutter { box-shadow: 0 3px 6px rgba(0,0,0,.3), 0 0 0 1px rgba(255,210,122,.5); }
   .win.ready .frame { animation: warm 2s ease-in-out infinite; }
   @keyframes warm { 50% { box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 0 30px 8px rgba(255,210,122,.55); } }
   .today {
@@ -357,7 +356,7 @@
 const CONFIG = {
   title: "크리스마스까지\n창문 네 개",
   subtitle: "하루에 하나씩, 불 켜진 창문을 열어줘",
-  storageKey: "advent-2026",
+  storageKey: "advent-2026-final",
   doors: [
     { date: "2026-12-22", icon: "candle", title: "첫 번째 창문",
       message: "크리스마스까지 하루에 하나씩!\n오늘부터 같이 세어보자.", photo: "" },
@@ -405,6 +404,11 @@ function loadOpened() { try { return new Set(JSON.parse(localStorage.getItem(CON
 function saveOpened(set) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify([...set])); } catch {} }
 
 const doors = CONFIG.doors.map((d, i) => ({ ...d, no: i + 1, at: parseDate(d.date) }));
+/* 주소 끝에 ?reset 을 붙이면 열었던 기록을 지우고 처음 상태로 */
+if (new URLSearchParams(location.search).has("reset")) {
+  try { localStorage.removeItem(CONFIG.storageKey); } catch {}
+  history.replaceState(null, "", location.pathname);
+}
 const opened = loadOpened();
 
 CONFIG.title.split("\n").forEach((line, i) => { if (i) $("title").appendChild(document.createElement("br")); $("title").appendChild(document.createTextNode(line)); });
