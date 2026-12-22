@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121c33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
     --ui: "Gowun Dodum", "Apple SD Gothic Neo", sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   body {
     font-family: var(--ui); color: var(--snow);
     background: linear-gradient(180deg, #0c1326 0%, #16233f 45%, #2a3d63 78%, #3c5180 100%);
@@ -43,7 +43,7 @@
   @keyframes tw { 50% { opacity: .25; } }
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
 
-  main { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; min-height: 100svh; display: flex; flex-direction: column; }
+  main { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   header { position: relative; padding: max(34px, calc(env(safe-area-inset-top) + 18px)) 24px 0; }
   .moon {
     position: absolute; top: max(30px, calc(env(safe-area-inset-top) + 14px)); right: 26px; width: 50px; height: 50px; border-radius: 50%;
@@ -58,8 +58,14 @@
   .sub { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #c3cde0; }
 
   /* ── 장면 ───────────────────── */
-  .scene { position: relative; margin-top: auto; padding-top: 16px; }
-  .art { position: relative; width: 100%; aspect-ratio: 360 / 470; }
+  .scene {
+    position: relative; flex: 1; min-height: 0; padding-top: 10px;
+    container-type: size; display: flex; align-items: flex-end; justify-content: center;
+  }
+  .scene::after { /* 화면 맨 아래까지 눈 바닥 */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom) + 6px); background: #f4f7fb; z-index: 0;
+  }
+  .art { position: relative; z-index: 1; width: min(100cqw, 100cqh * 360 / 470); aspect-ratio: 360 / 470; margin-bottom: env(safe-area-inset-bottom); }
   .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
   .twinkle { animation: tw 2.4s ease-in-out infinite; }
   .twinkle:nth-of-type(2n) { animation-delay: -1.2s; }
@@ -326,10 +332,6 @@
         <path d="M-20 466Q20 452 60 462 100 470 140 466V470H-20Z M240 468Q290 454 380 462V470H240Z" fill="#fff"/>
       </svg>
     </div>
-    <div class="ground">
-      <p class="status" id="status" role="status"></p>
-      <p class="hint">열어본 창문은 다시 눌러서 편지를 볼 수 있어요</p>
-    </div>
   </div>
 </main>
 
@@ -505,13 +507,6 @@ function refresh() {
     el.classList.toggle("ready", t >= d.at && !isOpen);
     el.querySelector(".today").textContent = t.toDateString() === d.at.toDateString() ? "오늘 열어요" : "아직 안 열었어요";
   }
-  const readyList = doors.filter((d) => t >= d.at && !opened.has(d.no));
-  const next = doors.find((d) => t < d.at);
-  const st = $("status"); st.textContent = "";
-  if (readyList.length === 1) { const b = document.createElement("b"); b.textContent = `${readyList[0].at.getDate()}일 창문`; st.append("오늘은 ", b, "을 열 차례예요"); }
-  else if (readyList.length > 1) { const b = document.createElement("b"); b.textContent = `${readyList.length}개`; st.append("열 수 있는 창문이 ", b, " 있어요"); }
-  else if (next) st.textContent = `다음 창문은 ${fmtRemain(next.at - t)} 뒤에 열려요`;
-  else st.textContent = "창문을 모두 열었어요. 메리 크리스마스!";
 }
 
 function onDoor(d, el) {
@@ -572,6 +567,12 @@ function toast(msg) {
   }
   addEventListener("resize", resize); resize(); tick();
 })();
+
+/* 확대 막기 (iOS 사파리는 viewport 설정을 무시해서 따로 처리) */
+["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTouch = 0;
+document.addEventListener("touchend", (e) => { const t = Date.now(); if (t - lastTouch < 300) e.preventDefault(); lastTouch = t; }, { passive: false });
 
 refresh();
 setInterval(refresh, 30000);
